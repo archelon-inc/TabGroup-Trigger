@@ -126,10 +126,11 @@ test('自動操作用の結果タブはフォーカスを保ち、準備した�
   assert.deepEqual(state.tabs.filter(tab => tab.windowId === 2).map(tab => tab.id), [11, 12]);
 });
 
-test('自動操作用の結果タブは失敗も結果として返す', async () => {
+test('自動操作でグループが閉じていれば、ラベルから開く空の窓を背面で返す', async () => {
   const state = browser([], {});
   state.groups.length = 0;
   await state.navigate('?result=tab');
-  assert.match(state.tabs.find(tab => tab.id === 19).url, /result\.html#error=Group%20not%20found/);
-  assert.deepEqual([...state.windows], [1]);
+  assert.equal(state.tabs.find(tab => tab.id === 19).url, 'chrome-extension://test/result.html#window=2');
+  assert.deepEqual(state.tabs.filter(tab => tab.windowId === 2).map(tab => tab.url), ['chrome://newtab/']);
+  assert.equal(state.focused, 1);
 });

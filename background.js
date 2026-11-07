@@ -105,9 +105,10 @@ chrome.webNavigation.onBeforeNavigate.addListener(
       const resultTab = url.searchParams.get('result') === 'tab';
       try {
         const { separateWindows } = await chrome.storage.local.get({ separateWindows: true });
-        const windowId = await switchTabGroup(value, separateWindows, details.tabId, !resultTab);
+        let windowId = await switchTabGroup(value, separateWindows, details.tabId, !resultTab);
         if (resultTab) {
-          if (!Number.isInteger(windowId)) throw new Error(`Group not found: ${value}`);
+          // 閉じた保存済みグループはAPIで開けないため、人がラベルから開く空の窓を返す。
+          if (!Number.isInteger(windowId)) windowId = (await chrome.windows.create({ type: 'normal', focused: false })).id;
           await chrome.tabs.update(details.tabId, { url: `${chrome.runtime.getURL('result.html')}#window=${windowId}` });
         }
       } catch (error) {
