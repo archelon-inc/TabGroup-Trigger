@@ -405,6 +405,6 @@ gh pr create --base main --head your-branch
 
 開発時の確認: `node --test test/*.test.cjs`
 
-外部の自動操作で表示先の窓を識別する場合は `?result=tab` を指定する。窓を前面にせず、グループが閉じていればラベルから開く空の窓を作る。トリガータブは拡張内の結果ページへ移り、URLのfragmentに`#window=<windowId>`を返す。操作の失敗は`#error=<URL-encoded message>`。呼び出した側で結果タブを閉じる。表示方法は拡張の設定に従う。
+外部の自動操作で窓を指定する場合は `?result=tab` を使う。グループが開いていれば今ある窓を返し、閉じていれば空の窓を作る。窓は前面に出さない。トリガータブは拡張内の結果ページへ移り、URLのfragmentに`#window=<windowId>`を返す。操作の失敗は`#error=<URL-encoded message>`。呼び出した側で結果タブを閉じる。
 
 Mac で unpacked 版を読み込み、Chrome の「Apple Events からの JavaScript を許可」を有効にしている開発環境では、`python3 test/chrome-live.py <拡張ID>` で実機確認できる。試験用の空タブだけを使い、初期設定での分離・既存の独立窓の再利用・設定 OFF での同居・設定の保存を確認する。試験用のタブは片付け、元の設定も復元する。`test/` は配布パッケージに含めない。

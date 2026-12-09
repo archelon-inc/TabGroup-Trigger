@@ -105,7 +105,8 @@ chrome.webNavigation.onBeforeNavigate.addListener(
       const resultTab = url.searchParams.get('result') === 'tab';
       try {
         const { separateWindows } = await chrome.storage.local.get({ separateWindows: true });
-        let windowId = await switchTabGroup(value, separateWindows, details.tabId, !resultTab);
+        // 窓を管理する呼び出し元には、グループが今ある窓を返す。
+        let windowId = await switchTabGroup(value, !resultTab && separateWindows, details.tabId, !resultTab);
         if (resultTab) {
           // 閉じた保存済みグループはAPIで開けないため、人がラベルから開く空の窓を返す。
           if (!Number.isInteger(windowId)) windowId = (await chrome.windows.create({ type: 'normal', focused: false })).id;

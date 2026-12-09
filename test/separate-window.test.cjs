@@ -115,15 +115,17 @@ test('見つからないグループは窓を作らずトリガータブだけ�
   assert.deepEqual(state.tabs.map(tab => tab.id), [11, 12, 13]);
 });
 
-test('自動操作用の結果タブはフォーカスを保ち、準備した窓の ID を返す', async () => {
-  const state = browser([{ id: 13, windowId: 1, groupId: 8 }], {});
+test('自動操作は空タブや別のタブがあっても現在の窓を返す', async () => {
+  const state = browser([
+    { id: 13, windowId: 1, groupId: -1, url: 'chrome://newtab/' },
+    { id: 14, windowId: 1, groupId: 8 },
+  ], { separateWindows: true });
   await state.navigate('?result=tab');
-  assert.equal(state.tabs.find(tab => tab.id === 19).url, 'chrome-extension://test/result.html#window=2');
+  assert.equal(state.tabs.find(tab => tab.id === 19).url, 'chrome-extension://test/result.html#window=1');
   assert.equal(state.focused, 1);
   assert.equal(state.tabs.find(tab => tab.id === 12).active, true);
-  await state.navigate('?result=tab');
-  assert.equal(state.focused, 1);
-  assert.deepEqual(state.tabs.filter(tab => tab.windowId === 2).map(tab => tab.id), [11, 12]);
+  assert.deepEqual([...state.windows], [1]);
+  assert.deepEqual(state.tabs.map(tab => tab.id), [11, 12, 13, 14, 19]);
 });
 
 test('自動操作でグループが閉じていれば、ラベルから開く空の窓を背面で返す', async () => {
