@@ -136,3 +136,12 @@ test('自動操作でグループが閉じていれば、ラベルから開く�
   assert.deepEqual(state.tabs.filter(tab => tab.windowId === 2).map(tab => tab.url), ['chrome://newtab/']);
   assert.equal(state.focused, 1);
 });
+
+test('自動操作で未表示の通知を指定すると、窓を開かず閉じていることを返す', async () => {
+  const state = browser([], {});
+  state.groups.length = 0;
+  await state.navigate('?result=tab&missing=report');
+  assert.equal(state.tabs.find(tab => tab.id === 19).url, 'chrome-extension://test/result.html#missing=1');
+  assert.deepEqual([...state.windows], [1]);
+  assert.equal(state.focused, 1);
+});

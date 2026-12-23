@@ -106,11 +106,19 @@ chrome.webNavigation.onBeforeNavigate.addListener(
       try {
         const { separateWindows } = await chrome.storage.local.get({ separateWindows: true });
         // 窓を管理する呼び出し元には、グループが今ある窓を返す。
-        let windowId = await switchTabGroup(value, !resultTab && separateWindows, details.tabId, !resultTab);
+        const windowId = await switchTabGroup(value, !resultTab && separateWindows, details.tabId, !resultTab);
         if (resultTab) {
-          // 閉じた保存済みグループはAPIで開けないため、人がラベルから開く空の窓を返す。
-          if (!Number.isInteger(windowId)) windowId = (await chrome.windows.create({ type: 'normal', focused: false })).id;
-          await chrome.tabs.update(details.tabId, { url: `${chrome.runtime.getURL('result.html')}#window=${windowId}` });
+          let result;
+          if (Number.isInteger(windowId)) {
+            result = `window=${windowId}`;
+          } else if (url.searchParams.get('missing') === 'report') {
+            result = 'missing=1';
+          } else {
+            // 呼び出し側が窓を管理しない時は、ラベルから開ける空窓を用意する。
+            const emptyWindow = await chrome.windows.create({ type: 'normal', focused: false });
+            result = `window=${emptyWindow.id}`;
+          }
+          await chrome.tabs.update(details.tabId, { url: `${chrome.runtime.getURL('result.html')}#${result}` });
         }
       } catch (error) {
         if (!resultTab) throw error;

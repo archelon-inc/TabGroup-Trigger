@@ -23,6 +23,8 @@ Both modes activate the group's last selected tab, or its first tab if the remem
 
 Keep the trigger tab and navigate it to the extension's `result.html`, with `#window=<windowId>` on success or `#error=<URL-encoded message>` on failure. The caller closes this result tab and controls when to focus the prepared window. Result mode returns the window that already contains the group and preserves input focus. If the group is closed, it returns a new blank window without activating it. No callback URL or external service is involved.
 
+Add `&missing=report` to receive `#missing=1` without opening a window when there is no open group with that name.
+
 ## Popup
 
 Show the saved window setting and a list of open groups with URL-encoded trigger URLs and copy buttons. Changing the setting saves it immediately. Reopening the popup restores the saved value; a failed save restores the prior value and displays an error.
